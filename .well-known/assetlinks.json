@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.pipoytech.budgewise",
+    "sha256_cert_fingerprints": ["0F:0E:DC:4D:31:CF:CD:00:BB:46:E8:0A:90:61:42:B6:A4:6D:FC:2C:13:C2:58:FB:CF:8E:3F:5F:AF:4A:FE:9B"]
+  }
+}]
