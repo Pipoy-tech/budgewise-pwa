@@ -10,6 +10,7 @@ self.addEventListener('activate',e=>{
 });
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
+  if(new URL(e.request.url).searchParams.has('vc'))return; // update check: always network
   if(e.request.mode==='navigate'||e.request.destination==='document'){
     e.respondWith(
       fetch(e.request).then(res=>{
