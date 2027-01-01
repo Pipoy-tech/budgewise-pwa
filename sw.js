@@ -1,4 +1,4 @@
-const CACHE='budgewise-v117';
+const CACHE='budgewise-v118';
 const ASSETS=['./index.html','./manifest.json','./icon.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));
@@ -10,6 +10,7 @@ self.addEventListener('activate',e=>{
 });
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
+  if(new URL(e.request.url).origin!==self.location.origin)return; // exchange rates and other sites: never cached here
   if(new URL(e.request.url).searchParams.has('vc'))return; // update check: always network
   if(e.request.mode==='navigate'||e.request.destination==='document'){
     e.respondWith(
