@@ -1,4 +1,4 @@
-const CACHE='budgewise-v162';
+const CACHE='budgewise-v163';
 const ASSETS=['./index.html','./manifest.json','./icon.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));
