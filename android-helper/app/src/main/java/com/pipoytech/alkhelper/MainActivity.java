@@ -62,21 +62,15 @@ public class MainActivity extends Activity {
     String on = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
     int n = pending().length();
     status.setText((on != null && on.contains(getPackageName() + "/") ? "Access is on." : "Access is off.") + " Waiting: " + n);
-    send.setText("Add to Alkansya (" + n + ")");
-    send.setEnabled(n > 0);
+    send.setText(n > 0 ? "Add to Alkansya (" + n + ")" : "Connect to Alkansya");
   }
 
-  // A private id lets Alkansya tell this helper's links apart from anyone else's
   private String payload(JSONArray list) {
-    SharedPreferences p = getSharedPreferences("id", MODE_PRIVATE);
-    String id = p.getString("id", null);
-    if (id == null) { id = java.util.UUID.randomUUID().toString(); p.edit().putString("id", id).apply(); }
-    return "{\"id\":\"" + id + "\",\"list\":" + list.toString() + "}";
+    return "{\"id\":\"" + BankListener.id(this) + "\",\"list\":" + list.toString() + "}";
   }
 
   private void send() {
     JSONArray list = pending();
-    if (list.length() == 0) return;
     String code = Base64.encodeToString(payload(list).getBytes(StandardCharsets.UTF_8), Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
     Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(APP_URL + "#notif=" + code));
     // Chrome holds the installed app's data, so open there first
