@@ -1,4 +1,4 @@
-const CACHE='budgewise-v96';
+const CACHE='budgewise-v109';
 const ASSETS=['./index.html','./manifest.json','./icon.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));
@@ -37,9 +37,11 @@ self.addEventListener('fetch',e=>{
   );
 });
 self.addEventListener('notificationclick',e=>{
-  e.notification.close();
+  const quick=e.notification.tag==='bw-quick',act=quick?e.action:''; // the quick add notification stays
+  if(!quick)e.notification.close();
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
     const c=list.find(w=>w.url.startsWith(self.registration.scope));
-    return c?c.focus():self.clients.openWindow('./');
+    if(c){if(act)c.postMessage({quick:act});return c.focus();}
+    return self.clients.openWindow(act?'./index.html?quick='+act:'./');
   }));
 });
