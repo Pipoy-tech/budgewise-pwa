@@ -25,7 +25,7 @@ public class MainActivity extends Activity {
     box.setPadding(pad, pad, pad, pad);
     TextView about = new TextView(this);
     about.setTextSize(16);
-    about.setText("Reads money notifications from your bank and e-wallet apps so you can add them to Alkansya. OTPs are skipped. Nothing is recorded until you confirm it.\n\nIf Android says \"Restricted setting\": open Settings, Apps, Alkansya Helper, tap the three dots, then Allow restricted settings.");
+    about.setText("Reads money notifications from your bank and e-wallet apps so you can add them to Alkansya. OTPs are skipped. Alkansya asks you to confirm, or records them for you if you turn that on.\n\nIf Android says \"Restricted setting\": open Settings, Apps, Alkansya Helper, tap the three dots, then Allow restricted settings.");
     status = new TextView(this);
     status.setTextSize(18);
     status.setPadding(0, pad, 0, pad);
@@ -66,10 +66,18 @@ public class MainActivity extends Activity {
     send.setEnabled(n > 0);
   }
 
+  // A private id lets Alkansya tell this helper's links apart from anyone else's
+  private String payload(JSONArray list) {
+    SharedPreferences p = getSharedPreferences("id", MODE_PRIVATE);
+    String id = p.getString("id", null);
+    if (id == null) { id = java.util.UUID.randomUUID().toString(); p.edit().putString("id", id).apply(); }
+    return "{\"id\":\"" + id + "\",\"list\":" + list.toString() + "}";
+  }
+
   private void send() {
     JSONArray list = pending();
     if (list.length() == 0) return;
-    String code = Base64.encodeToString(list.toString().getBytes(StandardCharsets.UTF_8), Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+    String code = Base64.encodeToString(payload(list).getBytes(StandardCharsets.UTF_8), Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
     Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(APP_URL + "#notif=" + code));
     // Chrome holds the installed app's data, so open there first
     try { startActivity(new Intent(view).setPackage("com.android.chrome")); }
