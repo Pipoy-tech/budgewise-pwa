@@ -1,0 +1,6 @@
+plugins{id 'com.android.application'}
+android{
+  namespace 'com.pipoytech.alkhelper'
+  compileSdk 34
+  defaultConfig{applicationId 'com.pipoytech.alkhelper';minSdk 26;targetSdk 34;versionCode 1;versionName '1.0'}
+}
